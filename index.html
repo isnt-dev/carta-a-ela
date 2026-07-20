@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Minha Princesa💙</title>
+<style>
+  :root{
+    --azul-noite: #23477a;
+    --azul-profundo: #2d5a9e;
+    --azul-medio: #5b8fd6;
+    --azul-claro: #a8cbf0;
+    --lirio-branco: #f6f3ea;
+    --lirio-creme: #efe6d0;
+    --dourado: #d9b872;
+    --rosa-suave: #e8c6c6;
+    --lirio-petala: #4f7fd1;
+    --lirio-petala-clara: #8fb3e8;
+  }
+
+  * { box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden;
+    background: radial-gradient(ellipse at 50% 0%, var(--azul-claro) 0%, var(--azul-medio) 45%, var(--azul-noite) 100%);
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+
+  .cena{
+    position:relative;
+    width:100%; height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    overflow: hidden;
+  }
+
+  /* Estrelas */
+  .estrela{
+    position:absolute;
+    width:2px; height:2px;
+    background: #fff;
+    border-radius:50%;
+    opacity:0.6;
+    animation: piscar 4s ease-in-out infinite;
+  }
+  @keyframes piscar{
+    0%,100%{ opacity:0.15; }
+    50%{ opacity:0.9; }
+  }
+
+  /* Lírios decorativos */
+  .campo-lirios{
+    position:absolute;
+    bottom:0; left:0; width:100%;
+    height:34%;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .lirio-flutuante{
+    position:absolute;
+    opacity:0.85;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+    animation: flutuar 8s ease-in-out infinite;
+  }
+  @keyframes flutuar{
+    0%,100%{ transform: translateY(0px) rotate(0deg); }
+    50%{ transform: translateY(-14px) rotate(3deg); }
+  }
+
+  /* petalas caindo */
+  .petala{
+    position:absolute;
+    top:-5%;
+    opacity:0.8;
+    animation-name: cair;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    z-index:2;
+    pointer-events:none;
+  }
+  @keyframes cair{
+    0%{ transform: translateY(-10vh) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.9; }
+    100%{ transform: translateY(110vh) translateX(40px) rotate(360deg); opacity:0.2; }
+  }
+
+  /* Envelope */
+  .envelope-container{
+    position:relative;
+    z-index:5;
+    cursor:pointer;
+    transition: transform 0.4s ease;
+  }
+  .envelope-container:hover{
+    transform: scale(1.03) translateY(-4px);
+  }
+
+  .titulo-convite{
+    position:absolute;
+    top:-70px;
+    left:50%;
+    transform: translateX(-50%);
+    color: var(--lirio-creme);
+    font-size: 1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity:0.75;
+    white-space:nowrap;
+    font-family: 'Georgia', serif;
+    animation: respirar 3s ease-in-out infinite;
+  }
+  @keyframes respirar{
+    0%,100%{ opacity:0.5; }
+    50%{ opacity:0.9; }
+  }
+
+  .envelope{
+    width: 300px;
+    height: 200px;
+    position: relative;
+  }
+
+  .envelope-corpo{
+    position:absolute;
+    width:100%; height:100%;
+    background: linear-gradient(160deg, var(--lirio-creme), var(--lirio-branco));
+    border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45), 0 0 0 1px rgba(217,184,114,0.3);
+  }
+
+  .envelope-aba{
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:0;
+    border-left: 150px solid transparent;
+    border-right: 150px solid transparent;
+    border-top: 110px solid #e3d7b8;
+    transform-origin: top;
+    transition: transform 0.8s cubic-bezier(.6,-0.28,.74,.05);
+    z-index:3;
+  }
+
+  .selo{
+    position:absolute;
+    top: 68px; left:50%;
+    transform: translateX(-50%);
+    width:46px; height:46px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #c98f8f, #8a3b3b);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    z-index:4;
+    font-size: 20px;
+  }
+
+  .envelope.aberto .envelope-aba{
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+
+  .envelope.aberto .selo{
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .dica-clique{
+    position:absolute;
+    bottom:-45px; left:50%;
+    transform: translateX(-50%);
+    color: var(--azul-claro);
+    font-size:0.85rem;
+    opacity:0.8;
+    letter-spacing:1px;
+  }
+
+  /* Carta */
+  .carta-overlay{
+    position:fixed;
+    inset:0;
+    background: rgba(11,29,58,0.75);
+    backdrop-filter: blur(4px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.6s ease;
+    z-index:20;
+    padding: 20px;
+  }
+
+  .carta-overlay.visivel{
+    opacity:1;
+    pointer-events:all;
+  }
+
+  .carta-papel{
+    width: min(560px, 92vw);
+    max-height: 84vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--lirio-branco), #efe9d8);
+    border-radius: 4px;
+    padding: 48px 42px;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    transform: translateY(40px) scale(0.92);
+    opacity:0;
+    transition: all 0.7s cubic-bezier(.2,.8,.2,1);
+    border: 1px solid rgba(217,184,114,0.4);
+  }
+
+  .carta-overlay.visivel .carta-papel{
+    transform: translateY(0) scale(1);
+    opacity:1;
+  }
+
+  .carta-papel::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0; height:4px;
+    background: linear-gradient(90deg, var(--azul-medio), var(--dourado), var(--rosa-suave));
+    border-radius: 4px 4px 0 0;
+  }
+
+  .lirio-topo{
+    display:block;
+    margin: 0 auto 18px auto;
+  }
+
+  .carta-titulo{
+    text-align:center;
+    color: var(--azul-profundo);
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    font-weight: normal;
+  }
+
+  .carta-linha{
+    width: 60px;
+    height:1px;
+    background: var(--dourado);
+    margin: 0 auto 28px auto;
+  }
+
+  .carta-texto{
+    color: #33302a;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    text-align: left;
+  }
+
+  .carta-texto p{
+    margin: 0 0 20px 0;
+  }
+
+  .carta-assinatura{
+    text-align:right;
+    margin-top: 30px;
+    font-style: italic;
+    color: var(--azul-profundo);
+    font-size: 1.15rem;
+  }
+
+  .fechar-carta{
+    position:absolute;
+    top:14px; right:16px;
+    background:none;
+    border:none;
+    color: var(--azul-medio);
+    font-size: 1.4rem;
+    cursor:pointer;
+    opacity:0.6;
+    transition: opacity 0.2s;
+    line-height:1;
+  }
+  .fechar-carta:hover{ opacity:1; }
+
+  /* Controle de musica */
+  .controle-musica{
+    position:fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 30;
+    background: rgba(246,243,234,0.9);
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 0.75rem;
+    color: var(--azul-profundo);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    cursor:pointer;
+    user-select:none;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 480px){
+    .envelope{ width: 250px; height: 170px; }
+    .envelope-aba{ border-left-width:125px; border-right-width:125px; border-top-width:95px; }
+    .carta-papel{ padding: 34px 24px; }
+    .carta-texto{ font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cena" id="cena">
+
+  <div class="envelope-container" id="abrirCarta">
+    <div class="titulo-convite">um recadinho para você</div>
+    <div class="envelope" id="envelope">
+      <div class="envelope-corpo"></div>
+      <div class="selo">💙</div>
+      <div class="envelope-aba"></div>
+    </div>
+    <div class="dica-clique">toque para abrir</div>
+  </div>
+
+  <div class="campo-lirios" id="campoLirios"></div>
+</div>
+
+<div class="carta-overlay" id="cartaOverlay">
+  <div class="carta-papel">
+    <button class="fechar-carta" id="fecharCarta">✕</button>
+
+    <svg class="lirio-topo" width="88" height="80" viewBox="-15 -15 130 130">
+      <defs>
+        <radialGradient id="petalaTopo" cx="50%" cy="88%" r="80%">
+          <stop offset="0%" stop-color="#5b8fd6"/>
+          <stop offset="55%" stop-color="#8fb3e8"/>
+          <stop offset="100%" stop-color="#c3ddfa"/>
+        </radialGradient>
+      </defs>
+      <g>
+        <path d="M50,50 C41,39 37,22 41,4 C44,-6 56,-6 59,4 C63,22 59,39 50,50 Z" transform="rotate(0 50 50)" fill="url(#petalaTopo)" stroke="#2d5a9e" stroke-width="0.5"/>
+        <path d="M50,50 C45,41 43,29 46,16 C48,8 52,8 54,16 C57,29 55,41 50,50 Z" transform="rotate(60 50 50)" fill="url(#petalaTopo)" stroke="#2d5a9e" stroke-width="0.5"/>
+        <path d="M50,50 C41,39 37,22 41,4 C44,-6 56,-6 59,4 C63,22 59,39 50,50 Z" transform="rotate(120 50 50)" fill="url(#petalaTopo)" stroke="#2d5a9e" stroke-width="0.5"/>
+        <path d="M50,50 C45,41 43,29 46,16 C48,8 52,8 54,16 C57,29 55,41 50,50 Z" transform="rotate(180 50 50)" fill="url(#petalaTopo)" stroke="#2d5a9e" stroke-width="0.5"/>
+        <path d="M50,50 C41,39 37,22 41,4 C44,-6 56,-6 59,4 C63,22 59,39 50,50 Z" transform="rotate(240 50 50)" fill="url(#petalaTopo)" stroke="#2d5a9e" stroke-width="0.5"/>
+        <path d="M50,50 C45,41 43,29 46,16 C48,8 52,8 54,16 C57,29 55,41 50,50 Z" transform="rotate(300 50 50)" fill="url(#petalaTopo)" stroke="#2d5a9e" stroke-width="0.5"/>
+
+        <line x1="50" y1="48" x2="50" y2="-4" transform="rotate(0 50 50)" stroke="#2d5a9e" stroke-width="0.6" opacity="0.35"/>
+        <line x1="50" y1="48" x2="50" y2="10" transform="rotate(60 50 50)" stroke="#2d5a9e" stroke-width="0.6" opacity="0.35"/>
+        <line x1="50" y1="48" x2="50" y2="-4" transform="rotate(120 50 50)" stroke="#2d5a9e" stroke-width="0.6" opacity="0.35"/>
+        <line x1="50" y1="48" x2="50" y2="10" transform="rotate(180 50 50)" stroke="#2d5a9e" stroke-width="0.6" opacity="0.35"/>
+        <line x1="50" y1="48" x2="50" y2="-4" transform="rotate(240 50 50)" stroke="#2d5a9e" stroke-width="0.6" opacity="0.35"/>
+        <line x1="50" y1="48" x2="50" y2="10" transform="rotate(300 50 50)" stroke="#2d5a9e" stroke-width="0.6" opacity="0.35"/>
+
+        <line x1="50" y1="50" x2="50" y2="26" transform="rotate(30 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(30 50 50)" fill="#b8823c"/>
+        <line x1="50" y1="50" x2="50" y2="26" transform="rotate(90 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(90 50 50)" fill="#b8823c"/>
+        <line x1="50" y1="50" x2="50" y2="26" transform="rotate(150 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(150 50 50)" fill="#b8823c"/>
+        <line x1="50" y1="50" x2="50" y2="26" transform="rotate(210 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(210 50 50)" fill="#b8823c"/>
+        <line x1="50" y1="50" x2="50" y2="26" transform="rotate(270 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(270 50 50)" fill="#b8823c"/>
+        <line x1="50" y1="50" x2="50" y2="26" transform="rotate(330 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(330 50 50)" fill="#b8823c"/>
+
+        <circle cx="50" cy="50" r="3.5" fill="#f4ecd6"/>
+      </g>
+    </svg>
+
+    <h1 class="carta-titulo">Para Meu amor</h1>
+    <div class="carta-linha"></div>
+
+    <div class="carta-texto">
+      <p>Até agora não sei falar muito sobre oque temos nem nada por tão pouco tempo que nos falamos e tals.</p>
+      <p>Nesse tão pouco tempo por mais que tenha acontecido coisas com o Varella e tals, ter te conhecido dessa forma n era oque até então esperava, mas agora só de acordar e pensar que tenho você pra conversar, alguém que se importa com oque eu faço ou deixo de fazer melhora o meu dia em 100000%.
+    </p>Com pouquíssimo tempo conseguiu ser uma pessoa tão importante pra mim que não consigo nem descrever ao certo o quão importante pra mim você se tornou, conseguiu fazer com que eu goste de alguém de novo depois de acontecimentos passados, fez eu meio que voltar a ser mais alegre e mais milhares de coisas.</p>
+      <p>Eu sinto como se você fosse a coisa mais importante pra mim até agora mesmo gostando e conversando com você em relativamente pouco tempo, mas nesse pouco tempo conheci a melhor pessoa que pude conhecer em todos os sentidos, seu jeito perfeito de ser, suas loucuras, jeito de interagir e OBVIAMENTE SUA BELEZA DESLUMBRANTE.</p>
+      <p>Então queria te agradecer por ter chegado, por ter renovado minha vida de uma certa forma, fazendo com que eu voltasse a ter minha essência feliz e tals, eu te amo muito, tipo anos luz o quanto eu te amo, eu não sei muito oque falar de você quando perguntarem, mas sei que tudo de melhor que eu sei sobre você eu falarei, e direi o quanto eu te amo!</p>
+    </div>
+
+    <div class="carta-assinatura">com todo o meu amor ✨</div>
+  </div>
+</div>
+
+<div class="controle-musica" id="controleMusica">🔈 tocar música</div>
+<audio id="audioFundo" loop preload="auto">
+  <source src="Oriente Acústico - Linda Louca e Mimada - OrienteRJ (youtube).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // Estrelas
+  const cena = document.getElementById('cena');
+  for(let i=0;i<70;i++){
+    const s = document.createElement('div');
+    s.className='estrela';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*70+'%';
+    s.style.animationDelay = (Math.random()*4)+'s';
+    cena.appendChild(s);
+  }
+
+  const campoLirios = document.getElementById('campoLirios');
+  function criarLirioSVG(scale, id, corClara, corMedia, corEscura){
+    const petalaExterna = `M50,50 C41,39 37,22 41,4 C44,-6 56,-6 59,4 C63,22 59,39 50,50 Z`;
+    const petalaInterna = `M50,50 C45,41 43,29 46,16 C48,8 52,8 54,16 C57,29 55,41 50,50 Z`;
+
+    let petalas = '';
+    let veios = '';
+    for(let i=0;i<6;i++){
+      const angulo = i*60;
+      const externa = i%2===0;
+      const d = externa ? petalaExterna : petalaInterna;
+      const tipY = externa ? -4 : 10;
+      petalas += `<path d="${d}" transform="rotate(${angulo} 50 50)" fill="url(#petala${id})" stroke="${corEscura}" stroke-width="0.5"/>`;
+      veios += `<line x1="50" y1="48" x2="50" y2="${tipY}" transform="rotate(${angulo} 50 50)" stroke="${corEscura}" stroke-width="0.6" opacity="0.35"/>`;
+    }
+
+    let estames = '';
+    for(let i=0;i<6;i++){
+      const angulo = i*60 + 30;
+      estames += `<line x1="50" y1="50" x2="50" y2="26" transform="rotate(${angulo} 50 50)" stroke="#c9974a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="50" cy="26" rx="2.6" ry="1.6" transform="rotate(${angulo} 50 50)" fill="#b8823c"/>`;
+    }
+
+    return `
+    <svg width="${80*scale}" height="${104*scale}" viewBox="-15 -15 130 160">
+      <defs>
+        <radialGradient id="petala${id}" cx="50%" cy="88%" r="80%">
+          <stop offset="0%" stop-color="${corMedia}"/>
+          <stop offset="55%" stop-color="${corClara}"/>
+          <stop offset="100%" stop-color="${corClara}" stop-opacity="0.9"/>
+        </radialGradient>
+      </defs>
+      <g>
+        ${petalas}
+        ${veios}
+        ${estames}
+        <circle cx="50" cy="50" r="4" fill="#f4ecd6"/>
+      </g>
+      <line x1="50" y1="106" x2="50" y2="140" stroke="#3a6b3a" stroke-width="3"/>
+    </svg>`;
+  }
+
+  const temasLirio = [
+    { clara:'#c3ddfa', media:'#6fa0e0', escura:'#2d5a9e' },
+    { clara:'#a8cbf0', media:'#5b8fd6', escura:'#1f4a8a' },
+    { clara:'#d3e6fb', media:'#7fb0ea', escura:'#3f6fc0' }
+  ];
+  for(let i=0;i<9;i++){
+    const div = document.createElement('div');
+    div.className='lirio-flutuante';
+    const scale = 0.75 + Math.random()*0.9;
+    div.style.left = (i*11 + Math.random()*8)+'%';
+    div.style.bottom = (Math.random()*10)+'%';
+    div.style.animationDelay = (Math.random()*6)+'s';
+    const tema = temasLirio[i%temasLirio.length];
+    div.innerHTML = criarLirioSVG(scale, i, tema.clara, tema.media, tema.escura);
+    campoLirios.appendChild(div);
+  }
+
+  // Petalas caindo
+  function criarPetala(){
+    const p = document.createElement('div');
+    p.className='petala';
+    p.style.left = Math.random()*100+'%';
+    const dur = 8+Math.random()*10;
+    p.style.animationDuration = dur+'s';
+    p.style.animationDelay = (Math.random()*5)+'s';
+    const tamanho = 8+Math.random()*10;
+    p.innerHTML = `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="9" ry="5" fill="#eef0e0" opacity="0.8"/></svg>`;
+    cena.appendChild(p);
+  }
+  for(let i=0;i<18;i++){ criarPetala(); }
+
+  // Envelope / Carta
+  const envelope = document.getElementById('envelope');
+  const abrirCarta = document.getElementById('abrirCarta');
+  const cartaOverlay = document.getElementById('cartaOverlay');
+  const fecharCarta = document.getElementById('fecharCarta');
+  const audioFundo = document.getElementById('audioFundo');
+  const controleMusica = document.getElementById('controleMusica');
+  let musicaTocando = false;
+
+  abrirCarta.addEventListener('click', () => {
+    envelope.classList.add('aberto');
+    setTimeout(()=>{
+      cartaOverlay.classList.add('visivel');
+    }, 500);
+
+    audioFundo.play().then(()=>{
+      musicaTocando = true;
+      controleMusica.textContent = '🔊 pausar música';
+    }).catch(()=>{
+      // autoplay pode ser bloqueado pelo navegador até haver interação, mas o clique já conta como interação
+    });
+  });
+
+  fecharCarta.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    cartaOverlay.classList.remove('visivel');
+    setTimeout(()=>{ envelope.classList.remove('aberto'); }, 300);
+  });
+
+  cartaOverlay.addEventListener('click', (e)=>{
+    if(e.target === cartaOverlay){
+      cartaOverlay.classList.remove('visivel');
+      setTimeout(()=>{ envelope.classList.remove('aberto'); }, 300);
+    }
+  });
+
+  controleMusica.addEventListener('click', ()=>{
+    if(musicaTocando){
+      audioFundo.pause();
+      controleMusica.textContent = '🔈 tocar música';
+    } else {
+      audioFundo.play();
+      controleMusica.textContent = '🔊 pausar música';
+    }
+    musicaTocando = !musicaTocando;
+  });
+</script>
+
+</body>
+</html>
